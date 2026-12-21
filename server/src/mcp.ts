@@ -30,7 +30,7 @@ function buildServer(user: User) {
   server.registerTool("search_restaurants", {
     description: "Find open restaurants and dishes in the user's city. Results already exclude dishes that break the user's diet or allergies. max_price is per dish, in rupees.",
     inputSchema: {
-      query: z.string().optional().describe("part of a dish name, e.g. biryani"),
+      query: z.string().optional().describe("part of a dish or restaurant name"),
       cuisine: z.string().optional(), veg_only: z.boolean().optional(),
       max_price: z.number().optional(), min_rating: z.number().optional(), max_eta_minutes: z.number().optional(),
       min_spice: z.number().int().min(1).max(5).optional(), max_spice: z.number().int().min(1).max(5).optional(),

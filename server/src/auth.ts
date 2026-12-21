@@ -50,18 +50,18 @@ const sign = (userId: number) => jwt.sign({}, SECRET, { subject: String(userId),
 
 export async function requireUser(req: Request, res: Response, next: NextFunction) {
   const token = req.headers.authorization?.match(/^Bearer (.+)$/i)?.[1];
+  let id: number;
   try {
-    const { sub } = jwt.verify(token ?? "", SECRET, { algorithms: ["HS256"] }) as jwt.JwtPayload;
-    const { rows: [user] } = await db.query(
-      "select id, email, diet, allergens, city, address, lat, lng, budget from users where id = $1",
-      [Number(sub)]
-    );
-    if (!user) throw new Error("unknown user");
-    res.locals.user = user;
+    id = Number((jwt.verify(token ?? "", SECRET, { algorithms: ["HS256"] }) as jwt.JwtPayload).sub);
   } catch {
-    res.status(401).json({ error: "invalid or missing token" });
-    return;
+    return void res.status(401).json({ error: "invalid or missing token" });
   }
+  const { rows: [user] } = await db.query(
+    "select id, email, diet, allergens, city, address, lat, lng, budget from users where id = $1",
+    [id]
+  );
+  if (!user) return void res.status(401).json({ error: "unknown user" });
+  res.locals.user = user;
   next();
 }
 

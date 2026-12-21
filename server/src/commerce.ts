@@ -18,7 +18,7 @@ export type SearchFilters = {
 export async function search(user: User, f: SearchFilters) {
   const { rows } = await db.query(
     `${DISH} where r.city = $1 and r.is_open
-       and ($2::text is null or d.name ilike '%' || $2 || '%')
+       and ($2::text is null or d.name ilike '%' || $2 || '%' or r.name ilike '%' || $2 || '%')
        and ($3::text is null or r.cuisine ilike $3)
        and (not $4::boolean or d.veg_type = 'veg')
        and ($5::int is null or d.price <= $5)
