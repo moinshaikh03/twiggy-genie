@@ -1,0 +1,106 @@
+import type { Request, Response } from "express";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { z } from "zod";
+import * as shop from "./commerce.js";
+import type { User } from "./rules.js";
+
+const cart = {
+  restaurantId: z.string().nullable(),
+  items: z.array(z.object({ dishId: z.string(), name: z.string(), price: z.number(), quantity: z.number() })),
+  total: z.number(), etaMinutes: z.number(), overBudget: z.boolean(), needsExtraConfirmation: z.boolean(),
+};
+const orderId = { order_id: z.coerce.number().int() };
+
+// Business-rule errors go back to the model. Anything else stays private.
+async function run(work: () => Promise<object>) {
+  try {
+    const data = await work() as Record<string, unknown>;
+    return { content: [{ type: "text" as const, text: JSON.stringify(data) }], structuredContent: data };
+  } catch (err) {
+    if (!(err instanceof shop.CommerceError)) console.error(err);
+    const text = err instanceof shop.CommerceError ? err.message : "internal error";
+    return { content: [{ type: "text" as const, text }], isError: true };
+  }
+}
+
+function buildServer(user: User) {
+  const server = new McpServer({ name: "twiggy", version: "1.0.0" });
+
+  server.registerTool("search_restaurants", {
+    description: "Find open restaurants and dishes in the user's city. Results already exclude dishes that break the user's diet or allergies. max_price is per dish, in rupees.",
+    inputSchema: {
+      query: z.string().optional().describe("part of a dish name, e.g. biryani"),
+      cuisine: z.string().optional(), veg_only: z.boolean().optional(),
+      max_price: z.number().optional(), min_rating: z.number().optional(), max_eta_minutes: z.number().optional(),
+      min_spice: z.number().int().min(1).max(5).optional(), max_spice: z.number().int().min(1).max(5).optional(),
+    },
+    outputSchema: {
+      results: z.array(z.object({
+        restaurantId: z.string(), name: z.string(), cuisine: z.string(), rating: z.number(),
+        dishes: z.array(z.object({ dishId: z.string(), name: z.string(), price: z.number(),
+          spiceLevel: z.number(), etaMinutes: z.number() })),
+      })),
+    },
+  }, (a) => run(async () => ({ results: await shop.search(user, {
+    query: a.query, cuisine: a.cuisine, vegOnly: a.veg_only, maxPrice: a.max_price, minRating: a.min_rating,
+    maxEtaMinutes: a.max_eta_minutes, minSpice: a.min_spice, maxSpice: a.max_spice,
+  }) })));
+
+  server.registerTool("get_menu", {
+    description: "Menu of one restaurant, limited to dishes that are safe for this user.",
+    inputSchema: { restaurant_id: z.string() },
+    outputSchema: {
+      restaurantId: z.string(), name: z.string(), isOpen: z.boolean(),
+      dishes: z.array(z.object({ dishId: z.string(), name: z.string(), price: z.number(), spiceLevel: z.number(),
+        rating: z.number(), vegType: z.string(), allergens: z.array(z.string()), etaMinutes: z.number() })),
+    },
+  }, (a) => run(() => shop.getMenu(user, a.restaurant_id)));
+
+  server.registerTool("add_to_cart", {
+    description: "Add a dish to the cart. quantity is added to the current amount; a negative number reduces or removes it.",
+    inputSchema: { dish_id: z.string(), quantity: z.number().int().min(-20).max(20).default(1) },
+    outputSchema: cart,
+  }, (a) => run(() => shop.addToCart(user, a.dish_id, a.quantity)));
+
+  server.registerTool("view_cart", { description: "Show the current cart.", outputSchema: cart },
+    () => run(() => shop.viewCart(user)));
+
+  server.registerTool("preview_order", {
+    description: "Check the cart and get a confirmation_id, valid for 5 minutes. Show the preview to the user and wait for a yes before place_order.",
+    outputSchema: { ...cart, confirmationId: z.string(), expiresAt: z.string() },
+  }, () => run(async () => {
+    const p = await shop.previewOrder(user);
+    return { ...p, expiresAt: p.expiresAt.toISOString() };
+  }));
+
+  server.registerTool("place_order", {
+    description: "Place the previewed order. Call only after the user has said yes to the preview. For totals above 2000 rupees, ask a second time and then set confirm_large_order.",
+    inputSchema: { confirmation_id: z.string(), confirm_large_order: z.boolean().default(false) },
+    outputSchema: { orderId: z.number(), status: z.string(), total: z.number(), etaMinutes: z.number() },
+  }, (a) => run(() => shop.placeOrder(user, a.confirmation_id, a.confirm_large_order)));
+
+  server.registerTool("track_order", {
+    description: "Current status of an order.",
+    inputSchema: orderId,
+    outputSchema: { orderId: z.number(), status: z.string(), items: cart.items, total: z.number(), etaMinutes: z.number() },
+  }, (a) => run(() => shop.trackOrder(user, a.order_id)));
+
+  server.registerTool("cancel_order", {
+    description: "Cancel an order that is still PLACED or ACCEPTED.",
+    inputSchema: orderId,
+    outputSchema: { orderId: z.number(), status: z.string() },
+  }, (a) => run(() => shop.cancelOrder(user, a.order_id)));
+
+  return server;
+}
+
+// Stateless: a new server per request, bound to the authenticated user.
+export async function mcpHandler(req: Request, res: Response) {
+  if (req.method !== "POST") return void res.status(405).set("Allow", "POST").end();
+  const server = buildServer(res.locals.user);
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+  res.on("close", () => { void transport.close(); void server.close(); });
+  await server.connect(transport);
+  await transport.handleRequest(req, res, req.body);
+}
