@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
+const API = process.env.API_URL ?? "http://localhost:4000";
+
 const nextConfig: NextConfig = {
+  rewrites: async () => [{ source: "/backend/:path*", destination: `${API}/api/:path*` }],
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
