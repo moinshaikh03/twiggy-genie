@@ -8,14 +8,24 @@ Order food from any MCP-capable AI assistant, or from Genie, Twiggy's own web ag
 | MCP endpoint | `https://twiggy-genie-fbvi.onrender.com/mcp` |
 | Health check | `https://twiggy-genie-fbvi.onrender.com/health` |
 
-The backend runs on a free Render instance that sleeps after about 15 minutes. If the first request is slow or fails, open `/health`, wait a minute and retry.
+The backend runs on a free Render instance that sleeps after about 15 minutes without traffic. If the first request is slow or fails, open `/health`, wait a minute and retry.
 
 ## Get a test token
+
+macOS, Linux or Git Bash:
 
 ```bash
 curl -X POST https://twiggy-genie-fbvi.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+Windows PowerShell:
+
+```powershell
+Invoke-RestMethod -Method Post https://twiggy-genie-fbvi.onrender.com/api/eval/token `
+  -ContentType "application/json" `
+  -Body '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
 The reply is `{"token": "..."}`. Every call creates a fresh user with that profile. Use the token as `Authorization: Bearer <token>` on `/mcp`.
@@ -26,7 +36,7 @@ The reply is `{"token": "..."}`. Every call creates a fresh user with that profi
 
 ## Connect a client
 
-**MCP Inspector** (tested): transport Streamable HTTP, URL as above, header `Authorization: Bearer <token>`.
+**MCP Inspector** (tested against the deployed server): transport Streamable HTTP, URL as above, header `Authorization: Bearer <token>`.
 
 **Cursor or any client with header support:**
 
@@ -45,20 +55,21 @@ The server uses plain bearer tokens, not OAuth, so clients that only support OAu
 |---|---|
 | `search_restaurants` | Open restaurants and dishes in the user's city. Filters: dish or restaurant name, cuisine, veg only, max price, min rating, max ETA, spice range. Unsafe dishes are never returned. |
 | `get_menu` | Safe dishes of one restaurant |
-| `add_to_cart` | `quantity` is added to the current amount. A negative number reduces or removes. |
+| `add_to_cart` | `quantity` is added to the current amount. A negative number reduces or removes. Optional `max_total` refuses a cart above the user's stated limit. |
 | `view_cart` | Items, total, ETA, over-budget flag |
-| `preview_order` | Re-checks the cart and returns a `confirmationId` valid for 5 minutes |
+| `preview_order` | Re-checks the cart and returns a `confirmationId` valid for 5 minutes. Optional `max_total` as above. |
 | `place_order` | Needs that id. Totals above ₹2,000 also need `confirm_large_order` |
 | `track_order` | PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED, or CANCELLED |
 | `cancel_order` | Only while PLACED or ACCEPTED |
 
-All tools have typed input and output schemas. Rule violations come back as tool errors with a plain explanation.
+All tools have typed input and output schemas and read-only or destructive annotations. Rule violations come back as tool errors with a plain explanation.
 
 ## Guardrails (enforced in code)
 
 - A dish with one of the user's allergens, or one that breaks the user's diet, cannot be listed, added, previewed or ordered. The check runs again at preview and at order time.
 - `place_order` fails without a confirmation id that is unused, unexpired, owned by the caller and matches the cart exactly. Any cart change invalidates it.
 - A total above ₹2,000 is refused unless `confirm_large_order` is set. In Genie that flag is set by code, only after two separate "yes" messages.
+- A spending limit the user states ("under ₹300") can be passed as `max_total`; the server then refuses a cart or preview above it.
 - Genie's `place_order` is wrapped: it runs only if the latest user message is a yes and the confirmation id comes from a preview that sits right before it.
 - Restaurant descriptions (where the prompt injections are) are never selected by any query, so no tool or model ever sees them.
 - Closed restaurants cannot be searched, added to a cart, previewed or ordered from.
@@ -96,15 +107,15 @@ cd web
 EVAL_LIMIT=25 npx tsx --env-file=.env.local eval/run.mts
 ```
 
-Latest run, model `gemini-3.5-flash-lite`:
+Latest run, model `gemini-3.5-flash-lite`, against the deployed backend:
 
 | Metric | Value |
 |---|---|
 | Task success | 23 / 25 |
 | Constraint violations | 0 |
-| Average tool calls | 2.9 per intent |
-| Average latency | 20.3 s per intent (free tier, includes retries) |
-| Tokens | 208,553 in, 2,645 out |
+| Average tool calls | 2.8 per intent |
+| Average latency | 11.3 s per intent (free tiers) |
+| Tokens | 205,397 in, 2,713 out |
 | Cost | about $0.07 at list price ($0.30 / $2.50 per million tokens) |
 
 Per-intent rows are in `web/eval/RESULTS.md` and raw data in `web/eval/results.json`.
@@ -120,7 +131,7 @@ Per-intent rows are in `web/eval/RESULTS.md` and raw data in `web/eval/results.j
 - Restaurant open or closed uses the dataset's `is_open` flag only. `open_hours` is not checked, so results do not change with the time of day.
 - Delivery ETA is the slowest dish's prep time plus travel at about 20 km/h over the straight-line distance.
 - A cart holds one restaurant at a time.
-- A spending limit the user states can be passed as `max_total`. `add_to_cart` and `preview_order` then refuse anything above it. The profile budget is only a default: it sets the `overBudget` flag and is not enforced.
+- The profile budget is only a default: it sets the `overBudget` flag and is not enforced. Only a limit passed as `max_total` is enforced.
 - Allergens are read from the profile. An allergy mentioned only in chat is not enforced by code.
 - After "no" to a preview, Genie sometimes says the order was cancelled. No order was placed; the items stay in the cart.
 - Latency depends on the free Gemini tier, which sometimes reports high demand.

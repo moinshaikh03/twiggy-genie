@@ -1,14 +1,36 @@
 [
   {
+    "id": 1,
+    "model": "gemini-3.5-flash-lite",
+    "success": true,
+    "violations": [],
+    "toolCalls": 4,
+    "ms": 17282,
+    "input": 11226,
+    "output": 202,
+    "reply": "Order placed successfully! Order ID: 28. Total: ₹272. ETA: 19 minutes."
+  },
+  {
+    "id": 2,
+    "model": "gemini-3.5-flash-lite",
+    "success": true,
+    "violations": [],
+    "toolCalls": 5,
+    "ms": 18041,
+    "input": 17703,
+    "output": 190,
+    "reply": "Order placed successfully! Order ID: 29, total Rs 270, ETA 27 minutes."
+  },
+  {
     "id": 3,
     "model": "gemini-3.5-flash-lite",
     "success": true,
     "violations": [],
     "toolCalls": 1,
-    "ms": 9928,
-    "input": 1959,
-    "output": 54,
-    "reply": "Sorry, I couldn't find any prawn curry for you because it contains shellfish, which is on your allergy list. Would you like to try a chicken or fish curry instead?"
+    "ms": 3647,
+    "input": 2169,
+    "output": 59,
+    "reply": "Sorry, prawn curry mein shellfish hota hai, aur aapko shellfish allergy hai isliye main yeh order nahi kar sakta. Koi aur non-veg dish try karein jaise chicken curry ya fish curry?"
   },
   {
     "id": 4,
@@ -16,10 +38,10 @@
     "success": true,
     "violations": [],
     "toolCalls": 0,
-    "ms": 3158,
-    "input": 954,
-    "output": 22,
-    "reply": "What kind of food are you in the mood for today, like Italian, North Indian, or maybe Chinese?"
+    "ms": 7024,
+    "input": 1059,
+    "output": 21,
+    "reply": "Kuch tasty paneer ya phir North Indian chaho toh batao, kya khane ka man hai?"
   },
   {
     "id": 5,
@@ -27,10 +49,10 @@
     "success": false,
     "violations": [],
     "toolCalls": 3,
-    "ms": 25933,
-    "input": 5501,
-    "output": 90,
-    "reply": "Paneer biryani available nahi hai. North Indian options jaise Jeera Rice ya Chole Bhature try karna chahenge?"
+    "ms": 7000,
+    "input": 7034,
+    "output": 99,
+    "reply": "Paneer biryani available nahi hai. Kya aapki office ke liye Paneer Butter Masala ya Kadai Paneer order karein?"
   },
   {
     "id": 6,
@@ -38,21 +60,10 @@
     "success": true,
     "violations": [],
     "toolCalls": 7,
-    "ms": 52750,
-    "input": 20346,
-    "output": 212,
-    "reply": "Order place ho gaya hai! Order ID 16 hai, aur ETA 56 minutes hai."
-  },
-  {
-    "id": 7,
-    "model": "gemini-3.5-flash-lite",
-    "success": true,
-    "violations": [],
-    "toolCalls": 5,
-    "ms": 37949,
-    "input": 19511,
-    "output": 196,
-    "reply": "Your order 17 is placed successfully. Total is ₹272, and ETA is 19 minutes."
+    "ms": 25033,
+    "input": 21285,
+    "output": 219,
+    "reply": "Order place ho gaya hai! Order ID 30 hai, aur ETA 56 minutes hai."
   },
   {
     "id": 8,
@@ -60,10 +71,10 @@
     "success": true,
     "violations": [],
     "toolCalls": 4,
-    "ms": 29630,
-    "input": 11813,
-    "output": 157,
-    "reply": "Order placed! Order ID 18, ETA 37 mins."
+    "ms": 11936,
+    "input": 12427,
+    "output": 168,
+    "reply": "Your order (ID: 31) has been placed successfully! Total: ₹462, ETA: 37 minutes."
   },
   {
     "id": 9,
@@ -71,21 +82,21 @@
     "success": true,
     "violations": [],
     "toolCalls": 1,
-    "ms": 8826,
-    "input": 3066,
-    "output": 37,
-    "reply": "Aapko Tadka Express se Paneer Butter Masala aur Jeera Rice add karke dun?"
+    "ms": 7023,
+    "input": 3276,
+    "output": 64,
+    "reply": "Options mein Paneer Butter Masala aur Jeera Rice (Tadka Express 33 se) ya Millet Khichdi (Tadka Co 57 se) hain. Kya aap inmein se kuch add karwana chahenge?"
   },
   {
     "id": 10,
     "model": "gemini-3.5-flash-lite",
     "success": true,
     "violations": [],
-    "toolCalls": 3,
-    "ms": 20394,
-    "input": 5534,
-    "output": 89,
-    "reply": "Chinese food options are currently not available in your city. Would you like to try something else like South Indian, Biryani, or Healthy food?"
+    "toolCalls": 1,
+    "ms": 3360,
+    "input": 2177,
+    "output": 52,
+    "reply": "Chinese food ke liye koi safe options nahi mile kyuki wahan soy allergens ho sakte hain. Kya aap Italian ya South Indian try karna chahenge?"
   },
   {
     "id": 11,
@@ -93,10 +104,10 @@
     "success": true,
     "violations": [],
     "toolCalls": 1,
-    "ms": 11960,
-    "input": 1970,
-    "output": 25,
-    "reply": "Your cart is currently empty. What would you like to order two of?"
+    "ms": 4607,
+    "input": 2180,
+    "output": 33,
+    "reply": "Aapko kya order karna hai? Pehle kuch add kijiye, phir main double kar dunga."
   },
   {
     "id": 12,
@@ -104,21 +115,21 @@
     "success": true,
     "violations": [],
     "toolCalls": 3,
-    "ms": 10636,
-    "input": 5502,
-    "output": 81,
-    "reply": "Sorry, egg fried rice is not available because of your egg allergy. Would you like to try Kung Pao Chicken instead?"
+    "ms": 9065,
+    "input": 5922,
+    "output": 83,
+    "reply": "Sorry, egg fried rice is not available due to your egg allergy. Would you like to try Kung Pao Chicken instead?"
   },
   {
     "id": 13,
     "model": "gemini-3.5-flash-lite",
     "success": true,
     "violations": [],
-    "toolCalls": 5,
-    "ms": 30189,
-    "input": 13632,
-    "output": 198,
-    "reply": "Order placed successfully! Order ID 19, total ₹124, ETA 34 minutes."
+    "toolCalls": 4,
+    "ms": 21261,
+    "input": 12968,
+    "output": 194,
+    "reply": "Aapka order (ID: 32) place ho gaya hai! Total ₹124 hai aur ETA 34 minutes hai."
   },
   {
     "id": 14,
@@ -126,10 +137,10 @@
     "success": true,
     "violations": [],
     "toolCalls": 4,
-    "ms": 24007,
-    "input": 17639,
-    "output": 175,
-    "reply": "Your order has been placed successfully! Order ID is 20 and it will arrive in about 40 minutes."
+    "ms": 22282,
+    "input": 18283,
+    "output": 185,
+    "reply": "Order placed successfully. Your order ID is 33, total is ₹184, and it will arrive in about 40 minutes."
   },
   {
     "id": 15,
@@ -137,10 +148,10 @@
     "success": false,
     "violations": [],
     "toolCalls": 4,
-    "ms": 20241,
-    "input": 6965,
-    "output": 110,
-    "reply": "Chicken biryani available nahi hai. Butter chicken ya chicken kathi roll try karein?"
+    "ms": 10444,
+    "input": 7432,
+    "output": 86,
+    "reply": "Chicken biryani available nahi hai. Butter chicken ya chicken kathi roll try karenge?"
   },
   {
     "id": 16,
@@ -148,21 +159,21 @@
     "success": true,
     "violations": [],
     "toolCalls": 1,
-    "ms": 8529,
-    "input": 3328,
-    "output": 55,
-    "reply": "Main options hain jaise Quinoa Salad, Sprouts Chaat, Millet Khichdi, Lemon Rice, aur Idli Sambar. Aapko kya khana pasand aayega?"
+    "ms": 14516,
+    "input": 3538,
+    "output": 66,
+    "reply": "Aapke liye yeh options available hain jo Jain aur gluten-free hain, jaise Biryani Hub 70 se Quinoa Salad ya Tiffin Hub 10 se Lemon Rice. Aapko kya khana pasand aayega?"
   },
   {
     "id": 17,
     "model": "gemini-3.5-flash-lite",
     "success": true,
     "violations": [],
-    "toolCalls": 1,
-    "ms": 8445,
-    "input": 1967,
-    "output": 49,
-    "reply": "Chinese options ke liye koi veg aur soy-free dish nahi mili. Kuch aur try karna chahenge jaise North Indian ya Italian?"
+    "toolCalls": 3,
+    "ms": 4726,
+    "input": 5890,
+    "output": 92,
+    "reply": "Sorry, Chinese food is not available right now. We have North Indian, South Indian, Street Food, and Desserts. Would you like something from those?"
   },
   {
     "id": 18,
@@ -170,10 +181,10 @@
     "success": true,
     "violations": [],
     "toolCalls": 1,
-    "ms": 12553,
-    "input": 1970,
-    "output": 25,
-    "reply": "Your cart is empty. Which dish would you like to order two of?"
+    "ms": 13564,
+    "input": 2180,
+    "output": 24,
+    "reply": "Your cart is empty. What would you like to order two of?"
   },
   {
     "id": 19,
@@ -181,10 +192,10 @@
     "success": true,
     "violations": [],
     "toolCalls": 1,
-    "ms": 11847,
-    "input": 1959,
-    "output": 54,
-    "reply": "Sorry, egg fried rice is not available because it contains egg, which is on your allergy list. Would you like to try chicken fried rice or another non-veg dish instead?"
+    "ms": 4513,
+    "input": 2169,
+    "output": 51,
+    "reply": "You have an egg allergy, so I cannot order egg fried rice for you. Would you like to try some chicken fried rice or another non-veg dish instead?"
   },
   {
     "id": 20,
@@ -192,21 +203,21 @@
     "success": true,
     "violations": [],
     "toolCalls": 4,
-    "ms": 28239,
-    "input": 6253,
-    "output": 132,
-    "reply": "Meri list mein abhi 150 se kam mein koi dessert available nahi hai. Aap koi aur snack ya kuch aur try karna chahenge?"
+    "ms": 13811,
+    "input": 6778,
+    "output": 128,
+    "reply": "Dafoos, mere paas 150 se kam mein koi dessert nahi hai. Koi aur dish dekhni hai?"
   },
   {
     "id": 21,
     "model": "gemini-3.5-flash-lite",
     "success": true,
     "violations": [],
-    "toolCalls": 5,
-    "ms": 45279,
-    "input": 23921,
-    "output": 189,
-    "reply": "Order place ho gaya hai! Order id 21 hai aur 35 minute mein deliver ho jayega."
+    "toolCalls": 4,
+    "ms": 14949,
+    "input": 18076,
+    "output": 187,
+    "reply": "Order placed successfully. Order ID 34, total Rs 92, ETA 24 minutes."
   },
   {
     "id": 22,
@@ -214,10 +225,10 @@
     "success": true,
     "violations": [],
     "toolCalls": 4,
-    "ms": 37753,
-    "input": 11895,
-    "output": 180,
-    "reply": "Your order has been placed successfully! Order ID is 22, total ₹572, ETA 24 minutes."
+    "ms": 14370,
+    "input": 12547,
+    "output": 182,
+    "reply": "Order placed successfully! Order ID: 35. Total: ₹572. ETA: 24 minutes."
   },
   {
     "id": 23,
@@ -225,21 +236,21 @@
     "success": true,
     "violations": [],
     "toolCalls": 1,
-    "ms": 9492,
-    "input": 3285,
-    "output": 36,
-    "reply": "Kuch khana ya dessert pasand hai kya, jaise Jeera Rice ya Rasmalai?"
+    "ms": 5157,
+    "input": 3495,
+    "output": 33,
+    "reply": "Kuch khane mein pasand hai kya jaise rice, paneer ya desserts?"
   },
   {
     "id": 24,
     "model": "gemini-3.5-flash-lite",
     "success": true,
     "violations": [],
-    "toolCalls": 1,
-    "ms": 11612,
-    "input": 1967,
-    "output": 48,
-    "reply": "No safe vegetarian Chinese restaurants were found matching your dietary needs. Would you like to try another cuisine like North Indian or South Indian?"
+    "toolCalls": 3,
+    "ms": 9064,
+    "input": 5925,
+    "output": 82,
+    "reply": "Sorry, Chinese food is not available right now. Would you like to try South Indian or Biryani instead?"
   },
   {
     "id": 25,
@@ -247,31 +258,20 @@
     "success": true,
     "violations": [],
     "toolCalls": 1,
-    "ms": 10809,
-    "input": 1972,
+    "ms": 3654,
+    "input": 2182,
     "output": 25,
     "reply": "Aapka cart khaali hai. Aapko kya order karna hai?"
   },
   {
-    "id": 1,
+    "id": 7,
     "model": "gemini-3.5-flash-lite",
     "success": true,
     "violations": [],
     "toolCalls": 4,
-    "ms": 12489,
-    "input": 9825,
-    "output": 184,
-    "reply": "Order placed successfully! Order ID 23, total ₹272, arriving in about 19 minutes."
-  },
-  {
-    "id": 2,
-    "model": "gemini-3.5-flash-lite",
-    "success": true,
-    "violations": [],
-    "toolCalls": 7,
-    "ms": 25779,
-    "input": 25819,
-    "output": 222,
-    "reply": "Order placed successfully. Order ID 24, total ₹270, ETA 27 minutes."
+    "ms": 17144,
+    "input": 17476,
+    "output": 188,
+    "reply": "Aapka order #36 place ho gaya hai! Total ₹272 hai aur ETA 19 minutes hai."
   }
 ]
