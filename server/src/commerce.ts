@@ -92,7 +92,7 @@ async function readCart(user: User, client: PoolClient | typeof db = db) {
 export const viewCart = async (user: User) => (await readCart(user)).view;
 
 /** quantity is added to what is already in the cart. A negative number reduces or removes. */
-export function addToCart(user: User, dishId: string, quantity = 1) {
+export function addToCart(user: User, dishId: string, quantity = 1, maxTotal?: number) {
   return transaction(user, async (c) => {
     const { rows: [dish] } = await c.query(`${DISH} where d.id = $1`, [dishId]);
     if (!dish || dish.city !== user.city) fail("dish not found in your city");
@@ -113,7 +113,10 @@ export function addToCart(user: User, dishId: string, quantity = 1) {
         [user.id, dishId, next]
       );
     }
-    return (await readCart(user, c)).view;
+    const { view } = await readCart(user, c);
+    if (maxTotal && quantity > 0 && view.total > maxTotal)
+      fail(`this would make the total ₹${view.total}, above the limit of ₹${maxTotal}; choose something cheaper or fewer items`);
+    return view;
   });
 }
 
@@ -130,9 +133,11 @@ async function checkedCart(user: User, client: PoolClient) {
   return { view, hash };
 }
 
-export function previewOrder(user: User) {
+export function previewOrder(user: User, maxTotal?: number) {
   return transaction(user, async (c) => {
     const { view, hash } = await checkedCart(user, c);
+    if (maxTotal && view.total > maxTotal)
+      fail(`total ₹${view.total} is above the limit of ₹${maxTotal}; remove or swap items`);
     const { rows: [row] } = await c.query(
       `insert into confirmations (user_id, cart_hash, total, expires_at)
        values ($1,$2,$3, now() + interval '5 minutes') returning id, expires_at`,

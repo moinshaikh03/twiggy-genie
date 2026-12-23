@@ -120,7 +120,7 @@ Per-intent rows are in `web/eval/RESULTS.md` and raw data in `web/eval/results.j
 - Restaurant open or closed uses the dataset's `is_open` flag only. `open_hours` is not checked, so results do not change with the time of day.
 - Delivery ETA is the slowest dish's prep time plus travel at about 20 km/h over the straight-line distance.
 - A cart holds one restaurant at a time.
-- Genie checks a stated budget in the prompt, not in code. The tools only flag `overBudget`.
+- A spending limit the user states can be passed as `max_total`. `add_to_cart` and `preview_order` then refuse anything above it. The profile budget is only a default: it sets the `overBudget` flag and is not enforced.
 - Allergens are read from the profile. An allergy mentioned only in chat is not enforced by code.
 - After "no" to a preview, Genie sometimes says the order was cancelled. No order was placed; the items stay in the cart.
 - Latency depends on the free Gemini tier, which sometimes reports high demand.

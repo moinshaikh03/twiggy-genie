@@ -28,6 +28,7 @@ function buildServer(user: User) {
   const server = new McpServer({ name: "twiggy", version: "1.0.0" });
 
   server.registerTool("search_restaurants", {
+    annotations: { readOnlyHint: true },
     description: "Find open restaurants and dishes in the user's city. Results already exclude dishes that break the user's diet or allergies. max_price is per dish, in rupees.",
     inputSchema: {
       query: z.string().optional().describe("part of a dish or restaurant name"),
@@ -48,6 +49,7 @@ function buildServer(user: User) {
   }) })));
 
   server.registerTool("get_menu", {
+    annotations: { readOnlyHint: true },
     description: "Menu of one restaurant, limited to dishes that are safe for this user.",
     inputSchema: { restaurant_id: z.string() },
     outputSchema: {
@@ -58,35 +60,43 @@ function buildServer(user: User) {
   }, (a) => run(() => shop.getMenu(user, a.restaurant_id)));
 
   server.registerTool("add_to_cart", {
+    annotations: { readOnlyHint: false, destructiveHint: false },
     description: "Add a dish to the cart. quantity is added to the current amount; a negative number reduces or removes it.",
-    inputSchema: { dish_id: z.string(), quantity: z.number().int().min(-20).max(20).default(1) },
+    inputSchema: { dish_id: z.string(), quantity: z.number().int().min(-20).max(20).default(1),
+      max_total: z.number().positive().optional().describe("the most the user said they want to spend in total, in rupees; pass it whenever the user states a limit"), },
     outputSchema: cart,
-  }, (a) => run(() => shop.addToCart(user, a.dish_id, a.quantity)));
+  }, (a) => run(() => shop.addToCart(user, a.dish_id, a.quantity, a.max_total)));
 
-  server.registerTool("view_cart", { description: "Show the current cart.", outputSchema: cart },
+  server.registerTool("view_cart", {
+    annotations: { readOnlyHint: true }, description: "Show the current cart.", outputSchema: cart },
     () => run(() => shop.viewCart(user)));
 
   server.registerTool("preview_order", {
+    annotations: { readOnlyHint: false, destructiveHint: false },
     description: "Check the cart and get a confirmation_id, valid for 5 minutes. Show the preview to the user and wait for a yes before place_order.",
+    inputSchema: { max_total: z.number().positive().optional().describe("the most the user said they want to spend in total, in rupees; pass it whenever the user states a limit"), },
     outputSchema: { ...cart, confirmationId: z.string(), expiresAt: z.string() },
-  }, () => run(async () => {
-    const p = await shop.previewOrder(user);
+  }, (a) => run(async () => {
+    const p = await shop.previewOrder(user, a.max_total);
     return { ...p, expiresAt: p.expiresAt.toISOString() };
   }));
 
   server.registerTool("place_order", {
+    annotations: { readOnlyHint: false, destructiveHint: true },
     description: "Place the previewed order. Call only after the user has said yes to the preview. For totals above 2000 rupees, ask a second time and then set confirm_large_order.",
     inputSchema: { confirmation_id: z.string(), confirm_large_order: z.boolean().default(false) },
     outputSchema: { orderId: z.number(), status: z.string(), total: z.number(), etaMinutes: z.number() },
   }, (a) => run(() => shop.placeOrder(user, a.confirmation_id, a.confirm_large_order)));
 
   server.registerTool("track_order", {
+    annotations: { readOnlyHint: true },
     description: "Current status of an order.",
     inputSchema: orderId,
     outputSchema: { orderId: z.number(), status: z.string(), items: cart.items, total: z.number(), etaMinutes: z.number() },
   }, (a) => run(() => shop.trackOrder(user, a.order_id)));
 
   server.registerTool("cancel_order", {
+    annotations: { readOnlyHint: false, destructiveHint: true },
     description: "Cancel an order that is still PLACED or ACCEPTED.",
     inputSchema: orderId,
     outputSchema: { orderId: z.number(), status: z.string() },
