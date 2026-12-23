@@ -15,7 +15,7 @@ await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
 }));
 const { tools } = await client.listTools();
 console.log("tools:", tools.map((t) => t.name).join(", "));
-assert.equal(tools.length, 8);
+assert.equal(tools.length, 9);
 
 const call = async (name: string, args: Record<string, unknown> = {}) => {
   const r = await client.callTool({ name, arguments: args }) as any;

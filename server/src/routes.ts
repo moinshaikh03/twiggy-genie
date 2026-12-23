@@ -38,3 +38,25 @@ commerce.post("/orders", requireUser, handle((req, u) => {
 }));
 commerce.get("/orders/:id", requireUser, handle((req, u) => shop.trackOrder(u, id.parse(req.params.id))));
 commerce.post("/orders/:id/cancel", requireUser, handle((req, u) => shop.cancelOrder(u, id.parse(req.params.id))));
+
+// Live order status over Server-Sent Events. Status is derived from time, so this just watches it change.
+commerce.get("/orders/:id/stream", requireUser, async (req, res) => {
+  const orderId = id.parse(req.params.id);
+  res.set({ "Content-Type": "text/event-stream", "Cache-Control": "no-cache, no-transform", Connection: "keep-alive", "X-Accel-Buffering": "no" });
+  res.flushHeaders();
+  let open = true, last = "";
+  req.on("close", () => { open = false; });
+  for (let i = 0; i < 200 && open; i++) {
+    try {
+      const o = await shop.trackOrder(res.locals.user, orderId);
+      if (o.status !== last) { last = o.status; res.write(`data: ${JSON.stringify({ orderId, status: o.status, etaMinutes: o.etaMinutes })}\n\n`); }
+      else res.write(": keep-alive\n\n");
+      if (o.status === "DELIVERED" || o.status === "CANCELLED") break;
+    } catch (err) {
+      res.write(`event: error\ndata: ${JSON.stringify({ error: err instanceof Error ? err.message : "error" })}\n\n`);
+      break;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  res.end();
+});

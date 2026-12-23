@@ -86,10 +86,14 @@ function Genie({ token, logout }: { token: string; logout: () => void }) {
               {m.parts.map((p: any, i) => p.type === "text"
                 ? <p key={i} className="whitespace-pre-wrap">{p.text}</p>
                 : p.type === "dynamic-tool" || p.type.startsWith("tool-")
-                  ? <details key={i} className="my-1 text-sm opacity-70">
+                  ? <div key={i}>
+                    <details className="my-1 text-sm opacity-70">
                       <summary>🔧 {p.toolName ?? p.type.slice(5)}: {p.output?.isError ? "refused" : p.state === "output-available" ? "done" : p.state === "output-error" ? "failed" : "running"}</summary>
                       <pre className="overflow-x-auto text-xs">{JSON.stringify({ input: p.input, output: p.output?.structuredContent ?? p.output?.content ?? p.errorText }, null, 2)}</pre>
                     </details>
+                    {(p.toolName ?? p.type.slice(5)) === "place_order" && p.output?.structuredContent?.orderId &&
+                      <OrderTracker orderId={p.output.structuredContent.orderId} token={token} />}
+                  </div>
                   : null)}
             </div>
           ))}
@@ -108,5 +112,62 @@ function Genie({ token, logout }: { token: string; logout: () => void }) {
         </> : <p className="text-sm opacity-70">Empty</p>}
       </aside>
     </main>
+  );
+}
+
+const STEPS = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+
+// Live order status. Uses Server-Sent Events and falls back to polling if the stream fails.
+function OrderTracker({ orderId, token }: { orderId: number; token: string }) {
+  const [status, setStatus] = useState("PLACED");
+  useEffect(() => {
+    const stop = new AbortController();
+    const headers = { Authorization: `Bearer ${token}` };
+    const finished = (s: string) => s === "DELIVERED" || s === "CANCELLED";
+    async function poll() {
+      while (!stop.signal.aborted) {
+        const r = await fetch(`/backend/orders/${orderId}`, { headers, signal: stop.signal }).catch(() => null);
+        const s = r?.ok ? (await r.json()).status : null;
+        if (s) setStatus(s);
+        if (s && finished(s)) return;
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+      }
+    }
+    async function stream() {
+      try {
+        const res = await fetch(`/backend/orders/${orderId}/stream`, { headers, signal: stop.signal });
+        if (!res.ok || !res.body) throw new Error("no stream");
+        const reader = res.body.getReader(), decoder = new TextDecoder();
+        let buffer = "", last = "";
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split("\n\n");
+          buffer = events.pop() ?? "";
+          for (const e of events) {
+            const line = e.split("\n").find((l) => l.startsWith("data: "));
+            if (line && !e.startsWith("event: error")) { last = JSON.parse(line.slice(6)).status; setStatus(last); }
+          }
+        }
+        if (!finished(last)) await poll();
+      } catch {
+        if (!stop.signal.aborted) await poll();
+      }
+    }
+    stream();
+    return () => stop.abort();
+  }, [orderId, token]);
+
+  const at = STEPS.indexOf(status);
+  return (
+    <div className="my-2 rounded border border-gray-400 p-2 text-sm">
+      <p className="font-bold">Order #{orderId}: {status.replaceAll("_", " ").toLowerCase()}</p>
+      {status === "CANCELLED" ? null : (
+        <div className="mt-1 flex gap-1">
+          {STEPS.map((s, i) => <div key={s} title={s} className={`h-2 flex-1 rounded ${i <= at ? "bg-orange-600" : "bg-gray-600"}`} />)}
+        </div>
+      )}
+    </div>
   );
 }

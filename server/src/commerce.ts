@@ -187,3 +187,23 @@ export function cancelOrder(user: User, orderId: number) {
     return { orderId: o.id as number, status: "CANCELLED" };
   });
 }
+
+/** The restaurant the user orders from most, with the items of their latest order there. */
+export async function usual(user: User) {
+  const { rows } = await db.query(
+    "select restaurant_id, items from orders where user_id = $1 and cancelled_at is null order by placed_at desc", [user.id]);
+  if (!rows.length) return { usual: null };
+  const counts = new Map<string, number>();
+  for (const o of rows) counts.set(o.restaurant_id, (counts.get(o.restaurant_id) ?? 0) + 1);
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0]; // ties keep the most recent restaurant
+  const latest = rows.find((o) => o.restaurant_id === top);
+  // Prices and safety are read again, so the usual is never stale or unsafe.
+  const { rows: dishes } = await db.query(`${DISH} where d.id = any($1)`, [latest.items.map((i: any) => i.dishId)]);
+  const items = latest.items.flatMap((i: any) => {
+    const d = dishes.find((x) => x.id === i.dishId);
+    return d && d.is_open && !violation(user, d) ? [{ dishId: d.id, name: d.name, price: d.price, quantity: i.quantity }] : [];
+  });
+  if (!items.length) return { usual: null };
+  return { usual: { restaurantId: top, restaurant: dishes[0].restaurant, orderCount: counts.get(top)!, items,
+    total: items.reduce((s: number, i: any) => s + i.price * i.quantity, 0) } };
+}

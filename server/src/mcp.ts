@@ -59,6 +59,13 @@ function buildServer(user: User) {
     },
   }, (a) => run(() => shop.getMenu(user, a.restaurant_id)));
 
+  server.registerTool("get_usual", {
+    annotations: { readOnlyHint: true },
+    description: "The user's usual order: the restaurant they order from most and the dishes of their latest order there, only if still open and safe. usual is null for a new user. Use it to offer 'your usual from X?' and then add_to_cart each item.",
+    outputSchema: { usual: z.object({ restaurantId: z.string(), restaurant: z.string(), orderCount: z.number(),
+      items: cart.items, total: z.number() }).nullable() },
+  }, () => run(() => shop.usual(user)));
+
   server.registerTool("add_to_cart", {
     annotations: { readOnlyHint: false, destructiveHint: false },
     description: "Add a dish to the cart. quantity is added to the current amount; a negative number reduces or removes it.",
