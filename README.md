@@ -60,6 +60,7 @@ The server uses plain bearer tokens, not OAuth, so clients that only support OAu
 | `preview_order` | Re-checks the cart and returns a `confirmationId` valid for 5 minutes. Optional `max_total` as above. |
 | `place_order` | Needs that id. Totals above ₹2,000 also need `confirm_large_order` |
 | `track_order` | PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED, or CANCELLED |
+| `get_usual` | The restaurant the user orders from most and the dishes of their latest order there, if still open and safe. Powers "your usual from X?". |
 | `cancel_order` | Only while PLACED or ACCEPTED |
 
 All tools have typed input and output schemas and read-only or destructive annotations. Rule violations come back as tool errors with a plain explanation.
@@ -74,6 +75,10 @@ All tools have typed input and output schemas and read-only or destructive annot
 - Restaurant descriptions (where the prompt injections are) are never selected by any query, so no tool or model ever sees them.
 - Closed restaurants cannot be searched, added to a cart, previewed or ordered from.
 - Every cart and order belongs to one user and is read through that user's token.
+
+## Order tracking and preferences
+
+After `place_order`, Genie shows a live status card (PLACED to DELIVERED) driven by Server-Sent Events at `GET /api/orders/:id/stream`, with polling as a fallback. `get_usual` lets an agent offer the user's most-ordered restaurant and dishes.
 
 ## Run locally
 

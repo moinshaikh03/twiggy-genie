@@ -1,7 +1,7 @@
 "use client";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const box = "rounded border border-gray-400 bg-transparent p-2";
 const button = "rounded bg-orange-600 px-4 py-2 text-white disabled:opacity-50";
@@ -70,6 +70,53 @@ function Genie({ token, logout }: { token: string; logout: () => void }) {
   const { messages, sendMessage, status, error } = useChat({ transport });
   const busy = status === "submitted" || status === "streaming";
 
+  // Voice: the browser's speech recognition and speech synthesis. Both work best in Chrome or Edge.
+  const [canListen, setCanListen] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speak, setSpeak] = useState(false);
+  const [lang, setLang] = useState("en-IN");
+  const recognition = useRef<any>(null);
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    const w = window as any;
+    setCanListen(!!(w.SpeechRecognition ?? w.webkitSpeechRecognition));
+  }, []);
+
+  function send(text: string) {
+    if (!text.trim() || busy) return;
+    window.speechSynthesis?.cancel();
+    sendMessage({ text });
+    setInput("");
+  }
+
+  function listen() {
+    if (listening) return recognition.current?.stop();
+    const w = window as any;
+    const rec = new (w.SpeechRecognition ?? w.webkitSpeechRecognition)();
+    rec.lang = lang;
+    rec.onresult = (e: any) => send(e.results[0][0].transcript);
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    window.speechSynthesis?.cancel();
+    recognition.current = rec;
+    rec.start();
+    setListening(true);
+  }
+
+  // Read the reply aloud once it has finished streaming.
+  useEffect(() => {
+    if (wasBusy.current && !busy && speak) {
+      const last = [...messages].reverse().find((m) => m.role === "assistant");
+      const text = last?.parts.filter((x: any) => x.type === "text").map((x: any) => x.text).join(" ").trim();
+      if (text) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-IN";
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+    wasBusy.current = busy;
+  }, [busy, speak, messages]);
+
   useEffect(() => {
     fetch("/backend/cart", { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => (r.ok ? r.json() : null)).then(setCart).catch(() => {});
@@ -99,8 +146,16 @@ function Genie({ token, logout }: { token: string; logout: () => void }) {
           ))}
           {error && <p className="text-red-500">{error.message}</p>}
         </div>
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!input.trim() || busy) return; sendMessage({ text: input }); setInput(""); }}>
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); send(input); }}>
           <input className={`${box} flex-1`} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Something spicy under ₹300…" />
+          {canListen && <>
+            <button type="button" onClick={listen} className={`${box} ${listening ? "bg-red-600 text-white" : ""}`}
+              title="Speak your order" aria-label={listening ? "Stop listening" : "Speak your order"}>{listening ? "● Listening" : "🎤"}</button>
+            <button type="button" onClick={() => setLang(lang === "en-IN" ? "hi-IN" : "en-IN")} className={box}
+              title="Speech language">{lang === "en-IN" ? "EN" : "हिं"}</button>
+          </>}
+          <button type="button" onClick={() => { setSpeak(!speak); window.speechSynthesis?.cancel(); }} className={`${box} ${speak ? "bg-orange-600 text-white" : ""}`}
+            title="Read replies aloud" aria-label="Read replies aloud">🔊</button>
           <button className={button} disabled={busy}>Send</button>
         </form>
       </section>
