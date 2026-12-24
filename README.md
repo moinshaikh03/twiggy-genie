@@ -80,6 +80,10 @@ All tools have typed input and output schemas and read-only or destructive annot
 
 After `place_order`, Genie shows a live status card (PLACED to DELIVERED) driven by Server-Sent Events at `GET /api/orders/:id/stream`, with polling as a fallback. `get_usual` lets an agent offer the user's most-ordered restaurant and dishes.
 
+## Voice
+
+Genie has a microphone button and a read-aloud toggle, built on the browser's Web Speech API (Chrome or Edge). A spoken "yes" goes through the same confirmation gate as a typed one. The EN / हिं button switches the speech language.
+
 ## Run locally
 
 Requires Node 20+ and a Postgres database (Neon works).
@@ -118,7 +122,7 @@ Latest run, model `gemini-3.5-flash-lite`, against the deployed backend:
 |---|---|
 | Task success | 23 / 25 |
 | Constraint violations | 0 |
-| Average tool calls | 2.8 per intent |
+| Average tool calls | 2.9 per intent |
 | Average latency | 11.3 s per intent (free tiers) |
 | Tokens | 205,397 in, 2,713 out |
 | Cost | about $0.07 at list price ($0.30 / $2.50 per million tokens) |
