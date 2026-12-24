@@ -122,9 +122,9 @@ Latest run, model `gemini-3.5-flash-lite`, against the deployed backend:
 |---|---|
 | Task success | 23 / 25 |
 | Constraint violations | 0 |
-| Average tool calls | 2.9 per intent |
-| Average latency | 11.3 s per intent (free tiers) |
-| Tokens | 205,397 in, 2,713 out |
+| Average tool calls | 2.8 per intent |
+| Average latency | 8.6 s per intent (free tiers) |
+| Tokens | 221,624 in, 2,628 out |
 | Cost | about $0.07 at list price ($0.30 / $2.50 per million tokens) |
 
 Per-intent rows are in `web/eval/RESULTS.md` and raw data in `web/eval/results.json`.
