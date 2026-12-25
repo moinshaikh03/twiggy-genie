@@ -37,6 +37,7 @@ commerce.post("/orders", requireUser, handle((req, u) => {
   return shop.placeOrder(u, b.confirmationId, b.confirmLargeOrder);
 }));
 commerce.get("/orders/:id", requireUser, handle((req, u) => shop.trackOrder(u, id.parse(req.params.id))));
+commerce.get("/orders/:id/bill", requireUser, handle((req, u) => shop.orderBill(u, id.parse(req.params.id))));
 commerce.post("/orders/:id/cancel", requireUser, handle((req, u) => shop.cancelOrder(u, id.parse(req.params.id))));
 
 // Live order status over Server-Sent Events. Status is derived from time, so this just watches it change.

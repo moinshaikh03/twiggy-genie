@@ -207,3 +207,13 @@ export async function usual(user: User) {
   return { usual: { restaurantId: top, restaurant: dishes[0].restaurant, orderCount: counts.get(top)!, items,
     total: items.reduce((s: number, i: any) => s + i.price * i.quantity, 0) } };
 }
+
+/** Everything a printed bill needs. REST only, so the MCP tool schemas stay as they are. */
+export async function orderBill(user: User, orderId: number) {
+  const { rows: [o] } = await db.query(
+    `select o.*, r.name as restaurant, r.city from orders o join restaurants r on r.id = o.restaurant_id
+     where o.id = $1 and o.user_id = $2`, [orderId, user.id]);
+  if (!o) fail("order not found");
+  return { orderId: o.id as number, placedAt: o.placed_at as Date, restaurant: o.restaurant as string, city: o.city as string,
+    address: user.address ?? null, status: orderStatus(o.placed_at, o.cancelled_at), items: o.items as any[], total: o.total as number };
+}

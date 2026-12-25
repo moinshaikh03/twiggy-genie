@@ -240,8 +240,16 @@ function Genie({ token, logout }: { token: string; logout: () => void }) {
 const STEPS = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
 
 // Live order status. Uses Server-Sent Events and falls back to polling if the stream fails.
+async function downloadBill(orderId: number, token: string) {
+  const res = await fetch(`/backend/orders/${orderId}/bill`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error("Could not load the bill");
+  const { buildBill } = await import("@/lib/bill");
+  buildBill(await res.json()).save(`twiggy-bill-${orderId}.pdf`);
+}
+
 function OrderTracker({ orderId, token }: { orderId: number; token: string }) {
   const [status, setStatus] = useState("PLACED");
+  const [billError, setBillError] = useState("");
   useEffect(() => {
     const stop = new AbortController();
     const headers = { Authorization: `Bearer ${token}` };
@@ -296,6 +304,11 @@ function OrderTracker({ orderId, token }: { orderId: number; token: string }) {
           ))}
         </ol>
       )}
+      <button onClick={() => downloadBill(orderId, token).then(() => setBillError("")).catch((e) => setBillError(e.message))}
+        className="mt-3 rounded-md border border-[#14211B] px-3 py-1 font-medium hover:bg-[#14211B] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14211B]">
+        Download bill (PDF)
+      </button>
+      {billError && <p role="alert" className="mt-1 text-[#B3261E]">{billError}</p>}
     </div>
   );
 }

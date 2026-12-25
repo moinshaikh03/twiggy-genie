@@ -1,7 +1,7 @@
 // Pure safety and pricing rules. No database, so they are easy to test.
 export type User = {
   id: number; diet: "veg" | "jain" | "eggetarian" | "nonveg"; allergens: string[];
-  city: string; lat: number; lng: number; budget: number;
+  city: string; lat: number; lng: number; budget: number; address?: string | null;
 };
 export type Dish = { veg_type: "veg" | "egg" | "nonveg"; jain_friendly: boolean; allergens: string[] };
 
