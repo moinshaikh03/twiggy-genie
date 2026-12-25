@@ -1,0 +1,3 @@
+Twiggy Genie: order food from any MCP assistant or Twiggy's own web chat. Node and Postgres back eight typed MCP tools over Streamable HTTP with per-user tokens; Genie (Next.js, Gemini) uses the same tools, with live cart, tool trace, voice, tracking and a PDF bill.
+Safety is in code: allergen and diet checks on every tool, a single-use confirmation id bound to the cart, a second yes above 2,000 rupees, enforced spending limits, and restaurant text never read.
+Evals: 23 of 25 pass, zero violations. Next: group orders, open hours, allergies stated only in chat.

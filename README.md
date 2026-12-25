@@ -80,6 +80,8 @@ All tools have typed input and output schemas and read-only or destructive annot
 
 After `place_order`, Genie shows a live status card (PLACED to DELIVERED) driven by Server-Sent Events at `GET /api/orders/:id/stream`, with polling as a fallback. `get_usual` lets an agent offer the user's most-ordered restaurant and dishes.
 
+After an order, the tracker card has a **Download bill (PDF)** button. The bill comes from `GET /api/orders/:id/bill` and is built in the browser.
+
 ## Voice
 
 Genie has a microphone button and a read-aloud toggle, built on the browser's Web Speech API (Chrome or Edge). A spoken "yes" goes through the same confirmation gate as a typed one. The EN / हिं button switches the speech language.
